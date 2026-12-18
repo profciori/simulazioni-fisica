@@ -1,0 +1,250 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Moto armonico</title>
+</head>
+<body>
+<h1>Moto armonico</h1>
+<div id="shm-lab">
+  <style>
+    #shm-lab{display:flex;flex-direction:column;gap:calc(var(--font-size-base)*.75);color:var(--foreground)}
+    #shm-lab .shm-controls{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:calc(var(--font-size-base)*.7)}
+    #shm-lab .shm-control{min-width:0}
+    #shm-lab .shm-control label,#shm-lab .shm-head{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap}
+    #shm-lab .shm-control input[type=range]{width:100%;margin:2px 0 0}
+    #shm-lab .shm-toolbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+    #shm-lab .shm-scrub{flex:1;min-width:120px;display:flex;flex-direction:column;gap:1px}
+    #shm-lab .shm-scrub label{display:flex;justify-content:space-between;gap:8px}
+    #shm-lab .shm-scrub input{width:100%}
+    #shm-lab .shm-checks{display:flex;align-items:center;gap:calc(var(--font-size-base)*.75);flex-wrap:wrap}
+    #shm-lab .shm-checks label{display:flex;align-items:center;gap:5px}
+    #shm-lab .shm-dot{display:inline-block;width:9px;height:9px;border-radius:50%;flex:none}
+    #shm-lab .shm-layout{display:grid;grid-template-columns:minmax(0,0.93fr) minmax(0,1.15fr);align-items:start;gap:calc(var(--font-size-base)*1)}
+    #shm-lab .shm-left,#shm-lab .shm-right{min-width:0;display:flex;flex-direction:column;gap:5px}
+    #shm-lab .shm-graph{min-width:0;display:flex;flex-direction:column;gap:1px}
+    #shm-lab .shm-graph+.shm-graph{margin-top:3px}
+    #shm-lab svg{display:block;width:100%;overflow:visible}
+    #shm-lab svg text{font-size:12px;fill:var(--foreground);font-family:inherit}
+    #shm-lab svg .minor{fill:var(--muted-foreground)}
+    #shm-lab svg .structure{stroke:var(--border);stroke-width:1;fill:none}
+    #shm-lab svg .axis{stroke:var(--muted-foreground);stroke-width:1.2;fill:none}
+    #shm-lab .shm-value{font-variant-numeric:tabular-nums;white-space:nowrap}
+    #shm-lab .shm-label{display:flex;align-items:center;gap:6px;min-width:0}
+    #shm-lab .shm-x{color:var(--viz-series-1)}
+    #shm-lab .shm-v{color:var(--viz-series-2)}
+    #shm-lab .shm-a{color:var(--viz-series-3)}
+    #shm-lab .shm-dot{background:currentColor}
+    #shm-lab .shm-graph svg{height:176px}
+    #shm-lab #shm-diagram{height:450px}
+    #shm-lab hr{margin:0}
+    @media(max-width:670px){
+      #shm-lab .shm-layout{grid-template-columns:minmax(0,1fr)}
+      #shm-lab #shm-diagram{height:420px}
+      #shm-lab .shm-graph svg{height:181px}
+    }
+    @media(max-width:480px){
+      #shm-lab .shm-controls{grid-template-columns:repeat(2,minmax(0,1fr))}
+      #shm-lab .shm-toolbar{gap:7px}
+      #shm-lab .shm-scrub{flex:0 0 100%}
+    }
+  
+:root{color-scheme:light;--font-size-base:16px;--background:#fff;--foreground:#19252f;--muted-foreground:#68737e;--border:#d9e0e6;--primary:#1f344e;--primary-foreground:#fff;--viz-series-1:#2867c7;--viz-series-2:#b36b11;--viz-series-3:#16805a;font-family:Inter,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;font-size:16px;background:#f5f7fa;color:var(--foreground)}
+*{box-sizing:border-box}body{max-width:1360px;margin:0 auto;padding:24px;min-height:100vh;background:var(--background)}
+h1{font-size:clamp(23px,3vw,32px);font-weight:650;letter-spacing:-.03em;margin:0 0 18px}h2{font-size:16px;font-weight:600;margin:0;line-height:1.35}
+button,select,input{font:inherit}button,select{min-height:40px;padding:8px 13px;border:1px solid var(--border);border-radius:8px;color:var(--foreground);background:var(--background)}
+button{cursor:pointer}button:hover,select:hover{border-color:var(--muted-foreground)}button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid var(--viz-series-1);outline-offset:3px}
+.btn-primary{background:var(--primary);color:var(--primary-foreground);border-color:var(--primary)}
+.form-range{accent-color:var(--viz-series-1);height:22px;cursor:pointer}
+.form-check-input{width:18px;height:18px;accent-color:var(--viz-series-1);margin:0;cursor:pointer}.form-check{cursor:pointer}
+.text-small{font-size:13px}.text-muted{color:var(--muted-foreground)}
+hr{border:0;border-top:1px solid var(--border)}
+#shm-lab .shm-layout{padding-top:8px}
+#shm-lab .shm-head{min-height:23px}
+#shm-lab .shm-control label{font-size:14px;font-weight:500}#shm-lab .shm-value{font-size:14px;font-weight:500}
+@media(min-width:950px){#shm-lab .shm-graph svg{height:192px}#shm-lab #shm-diagram{height:520px}}
+@media(max-width:670px){body{padding:14px}h1{margin-bottom:14px}}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--background:#171c23;--foreground:#e8edf2;--muted-foreground:#b3becb;--border:#485464;--primary:#d7e5fa;--primary-foreground:#15243b;--viz-series-1:#7eb4ff;--viz-series-2:#ffc278;--viz-series-3:#77d4ad;background:#11151a}}
+
+#shm-lab .shm-formulas{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,245px),1fr));gap:12px;padding:12px 0 4px}
+#shm-lab .shm-formula{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;min-width:0}
+#shm-lab .shm-equation{font-family:Cambria,Georgia,"Times New Roman",serif;font-size:clamp(17px,2.1vw,23px);white-space:nowrap;line-height:1.55}
+#shm-lab .symbol-tick{font-weight:550}
+#shm-lab .num-tick{font-variant-numeric:tabular-nums}
+@media(max-width:670px){#shm-lab .shm-formulas{grid-template-columns:1fr;gap:6px}}
+</style>
+  <div class="shm-controls">
+    <div class="shm-control"><label for="shm-A">Ampiezza A <span class="shm-value" id="shm-A-out"></span></label><input class="form-range" type="range" min="0.5" max="2" step="0.1" value="1.5" id="shm-A"></div>
+    <div class="shm-control"><label for="shm-T">Periodo T <span class="shm-value" id="shm-T-out"></span></label><input class="form-range" type="range" min="1" max="6" step="0.25" value="4" id="shm-T"></div>
+    <div class="shm-control"><label for="shm-phi">Fase iniziale φ₀ <span class="shm-value" id="shm-phi-out"></span></label><input class="form-range" type="range" min="0" max="360" step="15" value="0" id="shm-phi"></div>
+  </div>
+  <div class="shm-toolbar">
+    <button class="btn btn-primary" type="button" id="shm-play">▶ Avvia</button>
+    <button class="btn" type="button" id="shm-reset">↺ Riavvia</button>
+    <label class="shm-label" for="shm-speed">Velocità <select class="form-select" id="shm-speed" aria-label="Velocità di riproduzione"><option value="0.25">¼×</option><option value="0.5">½×</option><option value="1" selected>1×</option><option value="2">2×</option></select></label>
+    <div class="shm-scrub"><label for="shm-time">Tempo (0–2T) <span id="shm-time-out" class="shm-value">0,00 s</span></label><input class="form-range" type="range" min="0" max="8" value="0" step="0.001" id="shm-time"></div>
+  </div>
+  <div class="shm-checks">
+    <span class="text-muted text-small">Vettori:</span>
+    <label class="form-check"><input class="form-check-input" type="checkbox" id="shm-show-x"><span class="shm-x shm-dot"></span><span class="form-check-label">Posizione</span></label>
+    <label class="form-check"><input class="form-check-input" type="checkbox" id="shm-show-v" checked><span class="shm-v shm-dot"></span><span class="form-check-label">Velocità</span></label>
+    <label class="form-check"><input class="form-check-input" type="checkbox" id="shm-show-a" checked><span class="shm-a shm-dot"></span><span class="form-check-label">Accelerazione</span></label>
+    <label class="form-check"><input class="form-check-input" type="checkbox" id="shm-curve" checked><span class="form-check-label">Grafici completi</span></label>
+  </div>
+  <hr>
+  <div class="shm-layout">
+    <section class="shm-left">
+      <div class="shm-head"><h2>Moto circolare e proiezione</h2><span class="text-small shm-value" id="shm-omega"></span></div>
+      <svg id="shm-diagram" role="img" aria-label="Moto circolare uniforme, proiezione sull'asse s e vettori di posizione, velocità e accelerazione"></svg>
+      <div class="text-small text-muted">Le frecce di velocità e accelerazione hanno scale grafiche indipendenti.</div>
+    </section>
+    <section class="shm-right" aria-label="Grafici orari sincronizzati">
+      <div class="shm-graph"><div class="shm-head"><span class="shm-label"><span class="shm-dot shm-x"></span><h2>Posizione</h2></span><span class="shm-value" id="shm-x-out"></span></div><svg id="shm-graph-x" role="img" aria-label="Grafico della posizione in funzione del tempo"></svg></div>
+      <div class="shm-graph"><div class="shm-head"><span class="shm-label"><span class="shm-dot shm-v"></span><h2>Velocità</h2></span><span class="shm-value" id="shm-v-out"></span></div><svg id="shm-graph-v" role="img" aria-label="Grafico della velocità in funzione del tempo"></svg></div>
+      <div class="shm-graph"><div class="shm-head"><span class="shm-label"><span class="shm-dot shm-a"></span><h2>Accelerazione</h2></span><span class="shm-value" id="shm-a-out"></span></div><svg id="shm-graph-a" role="img" aria-label="Grafico dell'accelerazione in funzione del tempo"></svg></div>
+    </section>
+  </div>
+  <hr>
+  <section aria-label="Leggi orarie del moto armonico">
+    <h2>Leggi orarie</h2>
+    <div class="shm-formulas">
+      <div class="shm-formula"><span class="shm-dot shm-x"></span><span class="shm-equation" id="shm-formula-x">s(t) = A cos(ωt)</span></div>
+      <div class="shm-formula"><span class="shm-dot shm-v"></span><span class="shm-equation" id="shm-formula-v">v(t) = −Aω sin(ωt)</span></div>
+      <div class="shm-formula"><span class="shm-dot shm-a"></span><span class="shm-equation" id="shm-formula-a">a(t) = −Aω² cos(ωt)</span></div>
+    </div>
+  </section>
+</div>
+<script>
+(()=>{
+ const root=document.getElementById('shm-lab'), q=id=>root.querySelector('#shm-'+id);
+ const tau=2*Math.PI, colors={x:'var(--viz-series-1)',v:'var(--viz-series-2)',a:'var(--viz-series-3)'};
+ let A=1.5,T=4,phi=0,w=tau/T,t=0,running=false,last=null,raf=null;
+ const fmt=(n,d=2)=>{const a=Math.abs(n)<.5*10**(-d)?0:n;return a.toLocaleString('it-IT',{minimumFractionDigits:d,maximumFractionDigits:d})};
+ const short=n=>n.toLocaleString('it-IT',{maximumFractionDigits:2});
+ const val=(k,s)=>k==='x'?A*Math.cos(w*s+phi):k==='v'?-A*w*Math.sin(w*s+phi):-A*w*w*Math.cos(w*s+phi);
+ const max=k=>k==='x'?A:k==='v'?A*w:A*w*w;
+ const state=k=>q('show-'+k).checked;
+ const svg=q('diagram'), graph={}; const el=(id)=>svg.querySelector('#shm-d-'+id);
+ const line=(id,ax,ay,bx,by)=>{let e=el(id); for(const [k,v] of Object.entries({x1:ax,y1:ay,x2:bx,y2:by}))e.setAttribute(k,v)};
+ const circle=(id,x,y)=>{let e=el(id);e.setAttribute('cx',x);e.setAttribute('cy',y)};
+ let geo;
+ function drawDiagram(){
+   const W=Math.max(280,svg.clientWidth),H=svg.clientHeight||450, cx=W/2,cy=H*.31, axisY=H*.69, scale=Math.min((W-82)/4,(cy-24)/2,(axisY-cy-24)/2),R=A*scale, span=2*scale;
+   geo={W,H,cx,cy,axisY,scale,R,span,vy:axisY+45,ay:axisY+85};
+   svg.setAttribute('viewBox',`0 0 ${W} ${H}`);
+   const marker=(k)=>`<marker id="shm-arrow-${k}" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 L10 5 L0 10 Z" fill="${colors[k]}"/></marker>`;
+   svg.innerHTML=`<defs>${['x','v','a'].map(marker).join('')}<marker id="shm-neutral-arrow" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto"><path d="M0 0 L6 3 L0 6 Z" fill="var(--muted-foreground)"/></marker></defs>
+    <line x1="${cx-span-11}" y1="${cy}" x2="${cx+span+13}" y2="${cy}" class="axis" marker-end="url(#shm-neutral-arrow)"/><text x="${cx+span+19}" y="${cy+4}" class="minor">s</text>
+    <line x1="${cx}" y1="${cy+span+8}" x2="${cx}" y2="${cy-span-12}" class="axis" marker-end="url(#shm-neutral-arrow)"/><text x="${cx+8}" y="${cy-span-15}" class="minor">y</text>
+    <circle cx="${cx}" cy="${cy}" r="${R}" stroke="var(--muted-foreground)" stroke-width="1.5" fill="none"/>
+    <path d="M ${cx+R*.82} ${cy-R*.82} A ${R*1.16} ${R*1.16} 0 0 0 ${cx} ${cy-R*1.16}" stroke="var(--muted-foreground)" stroke-width="1.3" fill="none" marker-end="url(#shm-neutral-arrow)"/>
+    <line id="shm-d-radius" stroke="var(--muted-foreground)" stroke-width="1.5"/>
+    <path id="shm-d-angle" stroke="var(--muted-foreground)" stroke-width="1.2" fill="none"/>
+    <text id="shm-d-angle-label" class="minor">θ</text>
+    <circle cx="${cx}" cy="${cy}" r="2.7" fill="var(--muted-foreground)"/>
+    <line id="shm-d-proj" stroke="${colors.x}" stroke-width="1.5" stroke-dasharray="4 4" opacity=".8"/>
+    <circle id="shm-d-upper" r="6.8" fill="${colors.x}" stroke="var(--background)" stroke-width="1.8"/>
+    <g id="shm-d-cv"><line id="shm-d-cvline" stroke="${colors.v}" stroke-width="2.5" marker-end="url(#shm-arrow-v)"/></g>
+    <g id="shm-d-ca"><line id="shm-d-caline" stroke="${colors.a}" stroke-width="2.5" marker-end="url(#shm-arrow-a)"/></g>
+    <text x="5" y="${axisY-23}" class="minor">Moto armonico</text>
+    <line x1="${cx-span-16}" y1="${axisY}" x2="${cx+span+16}" y2="${axisY}" class="axis" marker-end="url(#shm-neutral-arrow)"/>
+    <text x="${cx+span+21}" y="${axisY+4}" class="minor">s</text>
+    ${[-1,0,1].map(n=>`<line x1="${cx+n*R}" y1="${axisY-5}" x2="${cx+n*R}" y2="${axisY+5}" class="axis"/><text x="${cx+n*R}" y="${axisY+21}" text-anchor="middle">${n===-1?'−A':n===1?'+A':'0'}</text>`).join('')}
+    <g id="shm-d-xgroup"><line id="shm-d-xline" stroke="${colors.x}" stroke-width="3" marker-end="url(#shm-arrow-x)"/></g>
+    <circle id="shm-d-mass" r="7.5" fill="${colors.x}" stroke="var(--background)" stroke-width="1.5"/>
+    <line id="shm-d-guide" stroke="var(--border)" stroke-dasharray="3 4" stroke-width="1.2"/>
+    <g id="shm-d-vgroup"><text x="5" y="${geo.vy+4}" class="minor">v</text><line x1="${cx-span}" y1="${geo.vy}" x2="${cx+span}" y2="${geo.vy}" class="structure"/><line id="shm-d-vline" stroke="${colors.v}" stroke-width="3" marker-end="url(#shm-arrow-v)"/><circle id="shm-d-v-origin" r="2.4" fill="${colors.v}"/></g>
+    <g id="shm-d-agroup"><text x="5" y="${geo.ay+4}" class="minor">a</text><line x1="${cx-span}" y1="${geo.ay}" x2="${cx+span}" y2="${geo.ay}" class="structure"/><line id="shm-d-aline" stroke="${colors.a}" stroke-width="3" marker-end="url(#shm-arrow-a)"/><circle id="shm-d-a-origin" r="2.4" fill="${colors.a}"/></g>`;
+ }
+ function drawGraph(k){
+   const gsvg=q('graph-'+k),W=Math.max(280,gsvg.clientWidth),H=gsvg.clientHeight||176,L=64,R=15,top=18,pw=W-L-R;
+   // At narrow widths stagger the numeric labels; all quarter-period marks remain visible.
+   const stagger=pw/8<37,bottom=H-(stagger?60:47),mid=(top+bottom)/2,range=(bottom-top)/2,amp=max(k);
+   const X=s=>L+pw*s/(2*T),Y=y=>mid-y/amp*range*.86;
+   const samples=320, path=Array.from({length:samples+1},(_,i)=>{let s=2*T*i/samples;return (i?'L':'M')+X(s).toFixed(2)+' '+Y(val(k,s)).toFixed(2)}).join(' ');
+   const units=k==='x'?'m':k==='v'?'m/s':'m/s²', symbol=k==='x'?'A':k==='v'?'Aω':'Aω²', quantity=k==='x'?'s':k;
+   const yTicks=[-1,0,1].map(n=>{
+     const yy=Y(n*amp),sgn=n===-1?'−':'';
+     return n===0?`<line x1="${L}" x2="${W-R}" y1="${yy}" y2="${yy}" class="axis"/><text x="${L-7}" y="${yy+4}" text-anchor="end" class="minor">0</text>`:
+       `<line x1="${L}" x2="${W-R}" y1="${yy}" y2="${yy}" class="structure"/><text x="${L-7}" y="${yy-1}" text-anchor="end" class="symbol-tick">${sgn+symbol}</text><text x="${L-7}" y="${yy+12}" text-anchor="end" class="minor num-tick">(${sgn+short(amp)})</text>`;
+   }).join('');
+   const tTicks=Array.from({length:9},(_,i)=>{
+     const time=i*T/4, xx=X(time), ny=bottom+13+(stagger&&i%2?13:0), sy=bottom+(stagger?38:25);
+     const anchor=i===0?'start':i===8?'end':'middle';
+     // i · π/(2ω); reduce even numerators to nπ/ω.
+     const ni=i%2?i:i/2, numerator=ni===1?'π':ni+'π', denominator=i%2?'2ω':'ω';
+     const fraction=i===0?'':`<text x="${xx}" y="${sy}" text-anchor="middle" class="symbol-tick">${numerator}</text><line x1="${xx-10}" x2="${xx+10}" y1="${sy+3}" y2="${sy+3}" stroke="var(--foreground)" stroke-width=".8"/><text x="${xx}" y="${sy+14}" text-anchor="middle" class="symbol-tick">${denominator}</text>`;
+     return `<g data-quarter="${i}"><line x1="${xx}" x2="${xx}" y1="${top}" y2="${bottom}" class="structure"${i%2?' stroke-dasharray="2 3"':''}/><text x="${xx}" y="${ny}" text-anchor="${anchor}" class="minor num-tick">${short(time)}</text>${fraction}</g>`;
+   }).join('');
+   gsvg.setAttribute('viewBox',`0 0 ${W} ${H}`);
+   gsvg.innerHTML=`<defs><clipPath id="shm-clip-${k}"><rect id="shm-progress-${k}" x="${L-1}" y="${top-1}" width="0" height="${bottom-top+2}"/></clipPath></defs>
+    <rect data-chart-frame x="${L}" y="${top}" width="${pw}" height="${bottom-top}" class="structure"/>
+    ${yTicks}
+    ${tTicks}
+    <text x="5" y="12" class="axis-title" data-axis="y">${quantity} (${units})</text><text x="${W-R}" y="12" text-anchor="end" class="axis-title" data-axis="x">t (s)</text>
+    <path id="shm-future-${k}" d="${path}" stroke="${colors[k]}" opacity=".27" stroke-width="2" fill="none"/>
+    <path d="${path}" clip-path="url(#shm-clip-${k})" stroke="${colors[k]}" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+    <line id="shm-guide-${k}" y1="${top}" y2="${bottom}" stroke="var(--muted-foreground)" stroke-width="1.4" stroke-dasharray="3 3"/>
+    <circle id="shm-point-${k}" r="4.8" fill="${colors[k]}" stroke="var(--background)" stroke-width="1.4"/>`;
+   graph[k]={svg:gsvg,L,pw,X,Y,point:gsvg.querySelector('#shm-point-'+k),guide:gsvg.querySelector('#shm-guide-'+k),progress:gsvg.querySelector('#shm-progress-'+k),future:gsvg.querySelector('#shm-future-'+k)};
+ }
+ function render(){
+   const {cx,cy,axisY,R,vy,ay,scale}=geo,angle=w*t+phi,c=Math.cos(angle),s=Math.sin(angle),px=cx+R*c,py=cy-R*s;
+   line('radius',cx,cy,px,py);line('proj',px,py,px,axisY);circle('upper',px,py);circle('mass',px,axisY);
+   const a=((angle%tau)+tau)%tau,ar=Math.min(24,R*.47),ax=cx+ar*Math.cos(a),ay2=cy-ar*Math.sin(a);
+   el('angle').setAttribute('d',a<.015?'':`M${cx+ar},${cy} A${ar},${ar} 0 ${a>Math.PI?1:0} 0 ${ax},${ay2}`);
+   const th=el('angle-label');th.setAttribute('x',cx+(ar+12)*Math.cos(a/2));th.setAttribute('y',cy-(ar+12)*Math.sin(a/2)+4);th.style.display=a<.12?'none':'';
+   const circularLength=Math.min(R*.62,46);
+   line('cvline',px,py,px-circularLength*s,py-circularLength*c);
+   line('caline',px,py,px-circularLength*c,py+circularLength*s);
+   el('cv').style.display=state('v')?'':'none';
+   el('ca').style.display=state('a')?'':'none';
+   const xlength=px-cx;line('xline',cx,axisY,px,axisY);
+   el('xgroup').style.display=state('x')&&Math.abs(xlength)>1?'':'none';
+   const vx=-s,ac=-c,projectLength=circularLength;
+   line('guide',px,axisY+8,px,state('a')?ay:state('v')?vy:axisY+8);
+   el('guide').style.display=(state('v')||state('a'))?'':'none';
+   for(const [k,y,n] of [['v',vy,vx],['a',ay,ac]]){
+     el(k+'group').style.display=state(k)?'':'none';
+     line(k+'line',px,y,px+projectLength*n,y);
+     el(k+'line').style.visibility=Math.abs(n)<.025?'hidden':'visible';
+     circle(k+'-origin',px,y);
+   }
+   for(const k of ['x','v','a']){
+     const g=graph[k],y=val(k,t),x=g.X(t),gy=g.Y(y);
+     g.guide.setAttribute('x1',x);g.guide.setAttribute('x2',x);
+     g.point.setAttribute('cx',x);g.point.setAttribute('cy',gy);
+     g.progress.setAttribute('width',Math.max(1,x-g.L+1));
+     g.future.style.display=q('curve').checked?'':'none';
+     q(k+'-out').textContent=fmt(y)+' '+(k==='x'?'m':k==='v'?'m/s':'m/s²');
+   }
+   q('time').value=t;
+   q('time-out').textContent=fmt(t)+' s';
+ }
+ function redraw(){drawDiagram();for(const k of ['x','v','a'])drawGraph(k);render()}
+ function params(resetTime=true){
+   A=+q('A').value;T=+q('T').value;phi=+q('phi').value*Math.PI/180;w=tau/T;
+   if(resetTime){t=0;last=null}
+   q('A-out').textContent=fmt(A,1)+' m';q('T-out').textContent=fmt(T,2)+' s';q('phi-out').textContent=q('phi').value+'°';
+   q('omega').textContent='ω = '+fmt(w)+' rad/s';q('time').max=2*T;
+   const arg=(+q('phi').value%360===0)?'ωt':'ωt + φ₀';
+   q('formula-x').textContent='s(t) = A cos('+arg+')';
+   q('formula-v').textContent='v(t) = −Aω sin('+arg+')';
+   q('formula-a').textContent='a(t) = −Aω² cos('+arg+')';
+   redraw();
+ }
+ function setRun(active){if(raf!==null){cancelAnimationFrame(raf);raf=null}running=active;last=null;q('play').textContent=active?'❚❚ Pausa':'▶ Avvia';q('play').setAttribute('aria-pressed',String(active));if(active){if(t>=2*T)t=0;raf=requestAnimationFrame(frame)}}
+ function frame(now){if(!running)return;if(last!==null){t+=(Math.min(.1,(now-last)/1000))*+q('speed').value;t=t%(2*T)}last=now;render();raf=requestAnimationFrame(frame)}
+ q('play').addEventListener('click',()=>setRun(!running));
+ q('reset').addEventListener('click',()=>{setRun(false);t=0;render()});
+ for(const k of ['A','T','phi'])q(k).addEventListener('input',()=>{setRun(false);params()});
+ q('time').addEventListener('input',()=>{setRun(false);t=+q('time').value;render()});
+ for(const k of ['show-x','show-v','show-a','curve'])q(k).addEventListener('change',render);
+ params(false);
+ const ro=new ResizeObserver(()=>redraw());ro.observe(svg);for(const k of ['x','v','a'])ro.observe(q('graph-'+k));
+})();
+</script>
+
+</body>
+</html>

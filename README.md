@@ -14,10 +14,11 @@ Le simulazioni sono realizzate in **HTML, CSS e JavaScript** e funzionano dirett
 | Termodinamica | [Trasformazione adiabatica reversibile](trasformazione_adiabatica.html) | Gas perfetto, \(Q=0\), legge di Poisson, diagrammi P-V, T-V e P-T |
 | Termodinamica | [Espansione libera di Joule](simulazione_joule_4B.html) | Gas perfetto nel vuoto, distribuzione delle particelle, stati di equilibrio, \(Q=0\), \(L=0\), \(\Delta U=0\) |
 | Termodinamica | [Riscaldamento isocoro](riscaldamento_isocoro_4B.html) | Recipiente rigido, riscaldamento, diagramma P–V, aumento di temperatura e pressione, Q = ΔU |
-
 | Termodinamica | [Espansione adiabatica con pistone](espansione_adiabatica_4B.html) | Espansione adiabatica reversibile, particelle, pistone mobile, diagramma P–V, lavoro del gas e ΔU = −L |
-
 | Termodinamica | [Quattro cicli termodinamici](cicli_termodinamici_4B.html) | Quattro cicli nel piano di Clapeyron, pistone e particelle animate, coordinate termodinamiche, rapporti rispetto allo stato iniziale, Q e L cumulati e bilancio ΔU = Q − L |
+| Termodinamica | [Ciclo di Carnot diretto e inverso](ciclo_carnot_4B.html) | Isoterme, adiabatiche, macchina motrice e frigorifero, rendimento e COP |
+| Lavoro ed energia | [Montagne russe: energia meccanica](montagne_russe.html) | Energia cinetica, potenziale e meccanica, diagramma delle forze, attrito e dissipazione |
+| Oscillazioni | [Moto armonico](moto_armonico.html) | Proiezione del moto circolare uniforme, posizione, velocità e accelerazione, leggi orarie e vettori, ampiezza, periodo e fase iniziale |
 
 ## Pagina principale
 
